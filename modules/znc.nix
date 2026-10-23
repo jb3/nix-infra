@@ -28,7 +28,7 @@ in
     services.znc = {
         enable = true;
         mutable = true;
-        openFirewall = true;
+        openFirewall = false;
         useLegacyConfig = false;
 
         config = {
@@ -37,7 +37,10 @@ in
                 "127.0.0.1"
                 "::1"
             ];
+            SSLCertFile = "/var/lib/acme/jb3.dev-prod/fullchain.pem";
+            SSLKeyFile = "/var/lib/acme/jb3.dev-prod/key.pem";
             Listener.l = {
+                Host = "127.0.0.1";
                 Port = zncWebPort;
                 AllowIRC = false;
                 AllowWeb = true;
@@ -47,7 +50,7 @@ in
                 Port = zncIRCPort;
                 AllowIRC = true;
                 AllowWeb = false;
-                SSL = false;
+                SSL = true;
             };
             User."joe" = {
                 Admin = true;
@@ -61,6 +64,10 @@ in
     users.users.znc.extraGroups = [ "acme" ];
 
     systemd.services.znc.serviceConfig.RestrictAddressFamilies = [ "AF_UNIX" ];
+
+    networking.firewall.allowedTCPPorts = [ zncIRCPort ];
+
+    security.acme.certs."jb3.dev-prod".reloadServices = [ "znc.service" ];
 
     services.nginx.virtualHosts."znc.jb3.dev" = {
         serverName = "znc.jb3.dev";

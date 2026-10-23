@@ -47,6 +47,7 @@
           ./modules/tor.nix
           ./modules/znc.nix
           ./modules/goaccess.nix
+          ./modules/hardening.nix
         ];
       };
 
