@@ -7,6 +7,7 @@
         ./sites/blog-staging.nix
         ./sites/files.nix
         ./sites/gtd.nix
+        ./sites/meeple.nix
         ./sites/blog-tor.nix
         ./sites/leacs.nix
 
