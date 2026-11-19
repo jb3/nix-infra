@@ -14,10 +14,12 @@
         serverName = "gtd.jb3.dev";
         useACMEHost = "jb3.dev-prod";
         forceSSL = true;
+        http2 = false;
 
         locations."/" = {
             index = "index.html";
             tryFiles = "$uri $uri/ =404";
         };
+
     };
 }

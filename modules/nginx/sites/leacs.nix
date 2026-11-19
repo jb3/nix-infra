@@ -14,6 +14,7 @@
         serverName = "leacs.jb3.dev";
         useACMEHost = "jb3.dev-prod";
         forceSSL = true;
+        http2 = false;
 
         basicAuthFile = config.age.secrets."nginx-htpasswd".path;
 

@@ -9,5 +9,6 @@
         serverName = "files.jb3.dev";
         useACMEHost = "jb3.dev-prod";
         forceSSL = true;
+        http2 = false;
     };
 }
