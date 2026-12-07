@@ -56,11 +56,28 @@
         "type": "github"
       }
     },
+    "rail-pulse": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "narHash": "sha256-/SkpF72kvX9LsFHLLUR6WIDDe2jeJfGZLDEhvl3fj30=",
+        "path": "/Users/joe/Projects/Personal/rail/rail_pulse-export",
+        "type": "path"
+      },
+      "original": {
+        "path": "/Users/joe/Projects/Personal/rail/rail_pulse-export",
+        "type": "path"
+      }
+    },
     "root": {
       "inputs": {
         "agenix": "agenix",
         "disko": "disko",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "rail-pulse": "rail-pulse"
       }
     }
   },

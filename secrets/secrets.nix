@@ -18,6 +18,9 @@ in
   # NGINX
   "nginx-htpasswd.age".publicKeys = [ joe odin ];
 
+  # Rail Pulse
+  "rail-pulse-env.age".publicKeys = [ joe odin ];
+
   # Tor
   "hs_ed25519_secret_key.age".publicKeys = [ joe odin ];
 }

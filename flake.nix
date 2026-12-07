@@ -13,9 +13,17 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Rail Pulse uses SHA-256 Git object names, which Nix cannot read. The deploy
+    # apps export the last commit of the checkout to this folder with `git archive`.
+    # See https://github.com/NixOS/nix/issues/9980
+    rail-pulse = {
+      url = "path:/Users/joe/Projects/Personal/rail/rail_pulse-export";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, disko, agenix, ... }:
+  outputs = { self, nixpkgs, disko, agenix, rail-pulse, ... }:
     let
       forAllSystems = nixpkgs.lib.genAttrs [
         "x86_64-linux"
@@ -24,6 +32,10 @@
       ];
       devSystem = "aarch64-darwin";
       pkgs = nixpkgs.legacyPackages.${devSystem};
+
+      # Must match the `rail-pulse` input, because an input URL cannot use a variable.
+      railPulseCheckout = "/Users/joe/Projects/Personal/rail/rail_pulse";
+      railPulseExport = "${railPulseCheckout}-export";
 
       deployUser = "joe";
       hosts = {
@@ -48,20 +60,44 @@
           ./modules/znc.nix
           ./modules/goaccess.nix
           ./modules/hardening.nix
+          rail-pulse.nixosModules.default
+          ./modules/rail-pulse.nix
         ];
       };
 
+      # Run from the root of this repository.
       # nix run .#deploy-odin       (switch)
       # nix run .#deploy-odin-boot  (activate on next reboot)
       apps = forAllSystems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          # Exports only committed files, so `.env` never enters the Nix store.
+          exportRailPulse = pkgs.writeShellApplication {
+            name = "export-rail-pulse";
+            runtimeInputs = [ pkgs.git pkgs.gnutar ];
+            text = ''
+              checkout=${railPulseCheckout}
+              ref="''${RAIL_PULSE_REF:-HEAD}"
+              revision=$(git -C "$checkout" rev-parse --verify "$ref")
+              if [ -n "$(git -C "$checkout" status --porcelain)" ]; then
+                echo "warning: rail-pulse has uncommitted changes. The deploy uses $ref only." >&2
+              fi
+              rm -rf ${railPulseExport}
+              mkdir -p ${railPulseExport}
+              git -C "$checkout" archive "$revision" | tar -x -C ${railPulseExport}
+              echo "$revision" > ${railPulseExport}/REVISION
+              echo "rail-pulse $revision"
+            '';
+          };
+
           mkDeploy = name: action: {
             type = "app";
             program = "${pkgs.writeShellApplication {
               inherit name;
               runtimeInputs = [ pkgs.nixos-rebuild ];
               text = ''
+                ${exportRailPulse}/bin/export-rail-pulse
+                nix flake update rail-pulse
                 nixos-rebuild ${action} \
                   --flake .#odin \
                   --target-host ${deployUser}@${hosts.odin} \

@@ -64,6 +64,8 @@ logs            A       202.61.228.148
 logs            AAAA    2a03:4000:57:b16:a4be:28ff:fe49:f0a1
 meeple          A       202.61.228.148
 meeple          AAAA    2a03:4000:57:b16:a4be:28ff:fe49:f0a1
+railpulse       A       202.61.228.148
+railpulse       AAAA    2a03:4000:57:b16:a4be:28ff:fe49:f0a1
 znc             A       202.61.228.148
 znc             AAAA    2a03:4000:57:b16:a4be:28ff:fe49:f0a1
 
